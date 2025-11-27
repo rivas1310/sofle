@@ -126,6 +126,32 @@ Esta es la forma más sencilla si tienes el repositorio en GitHub:
   - Resetea ambas mitades presionando el botón una vez
   - Asegúrate de que ambos lados tengan el firmware flasheado
 
+- **Errores de compilación en GitHub Actions**:
+  - **Error: "FATAL ERROR: command exited with status 1: cmake --build"**:
+    - Ve a la pestaña "Actions" en GitHub y abre el workflow que falló
+    - Revisa los logs completos para identificar el error específico
+    - Errores comunes:
+      - **Sintaxis incorrecta en el keymap**: Verifica que todos los corchetes y llaves estén cerrados correctamente
+      - **Configuración incorrecta del overlay**: Verifica que `chain-length` coincida con el número de LEDs de tu teclado (36 por cada mitad = 72 total)
+      - **Dependencias faltantes**: Asegúrate de que `config/west.yml` esté correctamente configurado
+    - Verifica que todos los archivos estén en el repositorio:
+      - `.github/workflows/build.yml`
+      - `build.yaml`
+      - `config/sofle.keymap`
+      - `config/sofle.conf`
+      - `config/west.yml`
+      - `config/boards/nice_nano_v2.overlay`
+    - Si el error persiste, intenta compilar localmente con Docker para ver el error completo
+  - **Error específico: "undefined reference to as_zmk_keycode_state_changed"**:
+    - Este error está relacionado con la funcionalidad WPM (Words Per Minute)
+    - La versión actual de ZMK en la rama `main` tiene un problema conocido con WPM
+    - **Solución**: Deshabilita WPM comentando estas líneas en `config/sofle.conf`:
+      ```
+      # CONFIG_ZMK_WPM=y
+      # CONFIG_ZMK_WIDGET_WPM_STATUS=y
+      ```
+    - El firmware compilará correctamente sin WPM, pero no tendrás el contador de palabras por minuto
+
 ## Archivos importantes de configuración:
 
 - `config/sofle.keymap` - Define el mapa de teclas
